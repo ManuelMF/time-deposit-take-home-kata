@@ -42,7 +42,7 @@ A junior developer implemented domain logic for a time deposit system but did no
       - `days` is the age of the time deposit, in days, on the day of the run.
       - A plan earns interest for at most 30 days in any calendar month. For February, assume 30 days, whether the month has 28 or 29 days. For a 31-day month such as January, interest still counts for at most 30 days.
       - A year is 365 days by default. Nothing in this exercise changes that.
-      - Each run applies one month of interest: the plan's annual rate ÷ 12, applied to the current balance. This is what the existing `updateBalance` already does.
+      - Each run adds one month's interest (annual rate ÷ 12) if the plan's day threshold is met, and nothing if it isn't.
 
 4. **Refactoring Constraints**:
     - Do not introduce breaking changes to the shared `TimeDeposit` class or modify the `updateBalance` method signature.
