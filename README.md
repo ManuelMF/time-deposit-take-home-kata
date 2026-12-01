@@ -37,12 +37,6 @@ A junior developer implemented domain logic for a time deposit system but did no
         - **Student Plan**: 3% interest (no interest after 1 year)
         - **Premium Plan**: 5% interest (interest starts after 45 days)
     - No interest is applied for the first 30 days for any existing plans.
-    - **How interest runs (assumptions)**
-      - The balance update endpoint runs once a month, 30 days apart.
-      - `days` is the age of the time deposit, in days, on the day of the run.
-      - A plan earns interest for at most 30 days in any calendar month. For February, assume 30 days, whether the month has 28 or 29 days. For a 31-day month such as January, interest still counts for at most 30 days.
-      - A year is 365 days by default. Nothing in this exercise changes that.
-      - Each run adds one month's interest (annual rate ÷ 12) if the plan's day threshold is met, and nothing if it isn't.
 
 4. **Refactoring Constraints**:
     - Do not introduce breaking changes to the shared `TimeDeposit` class or modify the `updateBalance` method signature.
