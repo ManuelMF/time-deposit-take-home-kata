@@ -37,6 +37,12 @@ A junior developer implemented domain logic for a time deposit system but did no
         - **Student Plan**: 3% interest (no interest after 1 year)
         - **Premium Plan**: 5% interest (interest starts after 45 days)
     - No interest is applied for the first 30 days for any existing plans.
+    - **How interest runs (assumptions)**
+      - The balance update endpoint runs once a month, 30 days apart.
+      - `days` is the age of the time deposit, in days, on the day of the run.
+      - A plan earns interest for at most 30 days in any calendar month. For February, assume 30 days, whether the month has 28 or 29 days. For a 31-day month such as January, interest still counts for at most 30 days.
+      - A year is 365 days by default. Nothing in this exercise changes that.
+      - Each run applies one month of interest: the plan's annual rate ÷ 12, applied to the current balance. This is what the existing `updateBalance` already does.
 
 4. **Refactoring Constraints**:
     - Do not introduce breaking changes to the shared `TimeDeposit` class or modify the `updateBalance` method signature.
@@ -70,3 +76,7 @@ A junior developer implemented domain logic for a time deposit system but did no
 ### Submission Instructions
 - Provide clear instructions on how to trigger the endpoints using the Swagger contract.
 - Email the link to your public GitHub repository.
+- Include `ASSUMPTIONS.md`: some details are left out on purpose. For each one you noticed, write a line or two: what was unclear, what you assumed, and why.
+- Include `AI_USAGE.md`: what tools and setup you used and why (including custom rules or agent configuration); the brief you gave your agent, pasted as written; 3 to 5 key prompts; at least two agent corrections, how you caught each, and what you changed so it doesn't recur; and how you proved `updateBalance` behaves the same.
+- Optional: in `AI_USAGE.md`, you may add an approximate cost of this take-home (subscription or API spend, tokens if known), and the model or combination of models you'd recommend for this kind of task and why. This is optional. Leaving it out won't count against you.
+- Include tests that show your refactor did not change the existing calculator's results. Assert literal expected values; do not re-implement the calculation in the test code.
