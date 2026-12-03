@@ -30,6 +30,9 @@ in it.
 | `python/` | Python | `python3 -m unittest` (run from `python/`) |
 | `typescript/` | TypeScript | `yarn test` (this starts Jest in watch mode — press `q` to quit) |
 
+Prerequisites: JDK 17 for `java/` and `kotlin/` (run `mvn` from inside those folders), .NET 9 for
+`c#/`, Node 16+ for `typescript/`, Python 3 for `python/`.
+
 Java is the reference implementation. If a port of the calculator ever disagrees with the Java
 numbers, **Java defines what is correct**.
 
@@ -52,8 +55,8 @@ All rates are **annual**. The plan rules are:
 - The interest is **rounded to 2 decimal places with half-up rounding** — in the Java reference
   `new BigDecimal(interest).setScale(2, RoundingMode.HALF_UP)` — and then added to the balance.
 - No plan earns anything while **age ≤ 30 days**.
-- Once it has paid interest, the calculator **records the as-of date in
-  `lastInterestAppliedDate`**. It never reads that field back.
+- When a run calculates interest greater than zero for a deposit, the calculator **records the
+  as-of date in `lastInterestAppliedDate`**. It never reads that field back.
 - **Unknown `planType` values earn nothing.**
 
 The test files shipped with the starters are placeholders: they construct a deposit and assert
@@ -103,7 +106,7 @@ nothing about its balance.
 - Handling invalid input, unknown plan types, or exceptions is **not required**.
 - A **single currency** is assumed.
 - The design must be **extensible** to accommodate future complexity in interest calculation.
-- Some details are deliberately left out of the brief — see `ASSUMPTIONS.md`.
+- Some details are deliberately left out of the brief — see the Assumptions section below.
 
 ## Code quality
 
