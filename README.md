@@ -13,9 +13,7 @@ production; keep its behaviour unchanged.
 
 The starter projects in this repository are that developer's original code, and **the code is
 the source of truth**. The description below is here to help you understand what it does — if
-the words and the code ever disagree, the code wins. You are free to change the calculator and
-its classes where your API and persistence layer need it, as long as the existing calculation
-results are preserved.
+the words and the code ever disagree, the code wins.
 
 ## Starters
 
@@ -97,8 +95,6 @@ nothing about its balance.
 
 ## Constraints and limitations
 
-- You **may** change the `TimeDeposit` class and the `updateBalance` method signature to suit
-  your API and persistence layer.
 - The existing calculation **results must be preserved** — the same inputs must produce the same
   balances. Prove it with tests that assert **literal expected values**; do not re-implement the
   calculation in the test code.
