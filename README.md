@@ -1,76 +1,153 @@
 # Time Deposit Refactoring Kata - Take-Home Assignment
 
-## XA Bank Time Deposit
+## Background
 
-### Context
-A junior developer implemented domain logic for a time deposit system but did not complete the API functionality. Your task is to refactor the existing codebase to implement all required functionalities based on the provided business requirements, ensuring no breaking changes occur.
+At XA Bank, a junior developer implemented the domain logic for a time deposit (savings)
+product. The calculation **works correctly and is running in production**. What is missing is
+everything around it: there is no API and no persistence.
 
-### Requirements
+Your job is to build that missing layer around the existing calculator.
 
-1. **API Endpoints**:
-    - Create a RESTful API endpoint to update the balances of all time deposits in the database.
-    - Create a RESTful API endpoint to retrieve all time deposits.
-        - The GET endpoint should return a list of all time deposits with the following schema:
-            - `id`
-            - `planType`
-            - `balance`
-            - `days`
-            - `withdrawals`
+The existing `TimeDepositCalculator.updateBalance` method is **functioning correctly** in
+production; keep its behaviour unchanged.
 
-2. **Database Setup**:
-    - Store all time deposit plans in a database.
-    - Define the following tables:
-        - `timeDeposits`:
-            - `id`: Integer (primary key)
-            - `planType`: String (required)
-            - `days`: Integer (required)
-            - `balance`: Decimal (required)
-        - `withdrawals`:
-            - `id`: Integer (primary key)
-            - `timeDepositId`: Integer (foreign key, required)
-            - `amount`: Decimal (required)
-            - `date`: Date (required)
+The starter projects in this repository are that developer's original code, and **the code is
+the source of truth**. The description below is here to help you understand what it does — if
+the words and the code ever disagree, the code wins. You are free to change the calculator and
+its classes where your API and persistence layer need it, as long as the existing calculation
+results are preserved.
 
-3. **Interest Calculation**:
-    - Implement logic to calculate monthly interest based on the plan type:
-        - **Basic Plan**: 1% interest
-        - **Student Plan**: 3% interest (no interest after 1 year)
-        - **Premium Plan**: 5% interest (interest starts after 45 days)
-    - No interest is applied for the first 30 days for any existing plans.
+## Starters
 
-4. **Refactoring Constraints**:
-    - Do not introduce breaking changes to the shared `TimeDeposit` class or modify the `updateBalance` method signature.
-    - Ensure the design is extensible to accommodate future complexities in interest calculations.
+The same calculator is provided in five languages. **Pick exactly ONE** and build your solution
+in it.
 
-5. **Code Quality**:
-    - Adhere to SOLID principles, design patterns, and clean code practices where applicable.
+| Folder | Language | Build / test |
+|--------|----------|--------------|
+| `java/` | Java | `mvn test` |
+| `kotlin/` | Kotlin | `mvn test` |
+| `c#/` | C# | `dotnet test c#/time-deposit-kata-net.sln` |
+| `python/` | Python | `python3 -m unittest` (run from `python/`) |
+| `typescript/` | TypeScript | `yarn test` (this starts Jest in watch mode — press `q` to quit) |
 
-6. **AI-Assisted Development**:
-    - Set up an AI harness or agent workflow and use it throughout the development for this take-home exercise.
-    - Briefly document the tools and setup used (e.g., LLMs, coding assistants, agentic frameworks, configuration).
-    - Ensure your AI setup is practical and reproducible.
-    - Include any custom rules, system prompts, or agent configurations used.
-    - Include a brief summary of which parts of the solution were AI-assisted and why.
+Java is the reference implementation. If a port of the calculator ever disagrees with the Java
+numbers, **Java defines what is correct**.
 
-### Important Guidelines
-- The existing `TimeDepositCalculator.updateBalance` method is functioning correctly. Ensure its behavior remains unchanged after refactoring.
-- The final solution must include **exactly two API endpoints**. Do not develop additional endpoints.
-- **Do not** create a pull request or a new branch in the ikigai-digital repository. Instead, fork the repository into your own GitHub repository and develop the solution there.
-- Handling invalid input or exceptions is not required.
-- Use any tools, frameworks, or libraries you find suitable.
-- In case of ambiguity, make logical assumptions and justify them in code comments.
+## Existing behaviour (what the code does)
 
-### Preferred Stack
-- Use an OpenAPI Swagger contract.
-- Embrace Hexagonal Architecture.
-- Follow atomic commit practices.
-- Utilize testcontainers.
-- Leverage AI-assisted development tools for code generation, testing, and refactoring.
+`TimeDepositCalculator.updateBalance` takes the list of time deposits and an as-of date, and
+updates each deposit's balance in place.
 
-### Submission Instructions
+All rates are **annual**. The plan rules are:
+
+| Plan type (`planType`) | Annual rate | Earns interest when |
+|------------------------|-------------|---------------------|
+| `basic` | 1% | age > 30 days |
+| `student` | 3% | 30 < age < 366 days |
+| `premium` | 5% | age > 45 days |
+| anything else | — | never |
+
+- **Age** is the number of whole days between a deposit's `openedDate` and the as-of date.
+- **Each run applies one month of interest**, once: it adds `balance × annualRate / 12` to the
+  balance.
+- The interest is **rounded half-up to 2 decimal places**, then added to the balance.
+- No plan earns anything while **age ≤ 30 days**.
+- Once it has paid interest, the calculator **records the as-of date in
+  `lastInterestAppliedDate`**. It never reads that field back.
+- **Unknown `planType` values earn nothing.**
+
+The test files shipped with the starters are placeholders: they construct a deposit and assert
+nothing about its balance.
+
+## What you must build
+
+1. **A REST API with exactly two endpoints:**
+   - retrieve all time deposits;
+   - update the balances of all time deposits. This endpoint accepts an **optional date
+     parameter that defaults to today**.
+   - OpenAPI/Swagger documentation (and any health endpoint) does **not** count towards the
+     "exactly two".
+2. **Persistence:** store the time deposits in a database. Seeding that database with your own
+   data is your job and is **not** an endpoint.
+3. **The retrieval endpoint returns each deposit as** `id`, `planType`, `balance`, `openedDate`,
+   `lastInterestAppliedDate`, `withdrawals`.
+4. **Tables:**
+
+   `timeDeposits`
+
+   | Column | Type |
+   |--------|------|
+   | `id` | Integer (primary key) |
+   | `planType` | String (required) |
+   | `openedDate` | Date (required) |
+   | `lastInterestAppliedDate` | Date (nullable) |
+   | `balance` | Decimal (required) |
+
+   `withdrawals`
+
+   | Column | Type |
+   |--------|------|
+   | `id` | Integer (primary key) |
+   | `timeDepositId` | Integer (foreign key, required) |
+   | `amount` | Decimal (required) |
+   | `date` | Date (required) |
+
+## Constraints and limitations
+
+- You **may** change the `TimeDeposit` class and the `updateBalance` method signature to suit
+  your API and persistence layer.
+- The existing calculation **results must be preserved** — the same inputs must produce the same
+  balances. Prove it with tests that assert **literal expected values**; do not re-implement the
+  calculation in the test code.
+- Withdrawals have **no effect on the balance or the interest** in this exercise.
+- Handling invalid input, unknown plan types, or exceptions is **not required**.
+- A **single currency** is assumed.
+- The design must be **extensible** to accommodate future complexity in interest calculation.
+- Some details are deliberately left out of the brief — see `ASSUMPTIONS.md`.
+
+## Code quality
+
+- Adhere to SOLID principles, design patterns and clean-code practices where applicable.
+- Use any tools, frameworks or libraries you find suitable.
+- Preferred stack:
+  - Use an OpenAPI Swagger contract.
+  - Embrace Hexagonal Architecture.
+  - Follow atomic commit practices.
+  - Utilise testcontainers.
+
+## AI-assisted development
+
+Set up and use an AI harness or agent workflow throughout the exercise, and document it in
+`AI_USAGE.md`:
+
+- the tools and setup you used (LLMs, coding assistants, agentic frameworks, configuration) and
+  why, so that the setup is practical and reproducible;
+- any custom rules, system prompts or agent configuration you used;
+- the brief you gave your agent, pasted as written;
+- 3 to 5 key prompts you used;
+- at least two agent corrections — how you caught each, and what you changed so it does not
+  recur;
+- which parts of the solution were AI-assisted and why;
+- how you proved `updateBalance` behaves the same.
+
+Optional: you may add an approximate cost of this take-home (subscription or API spend, tokens
+if known), and the model or combination of models you would recommend for this kind of task and
+why. Leaving it out will not count against you.
+
+## Assumptions
+
+Record your assumptions in `ASSUMPTIONS.md`. Some details are left out of this brief on purpose:
+for each one you notice, write a line or two — what was unclear, what you assumed, and why.
+Assumptions belong only in `ASSUMPTIONS.md`.
+
+## Submission
+
 - Provide clear instructions on how to trigger the endpoints using the Swagger contract.
+- **Do not** create a pull request or a new branch in the ikigai-digital repository. Fork the
+  repository into your own public GitHub repository and develop the solution there.
 - Email the link to your public GitHub repository.
-- Include `ASSUMPTIONS.md`: some details are left out on purpose. For each one you noticed, write a line or two: what was unclear, what you assumed, and why.
-- Include `AI_USAGE.md`: what tools and setup you used and why (including custom rules or agent configuration); the brief you gave your agent, pasted as written; 3 to 5 key prompts; at least two agent corrections, how you caught each, and what you changed so it doesn't recur; and how you proved `updateBalance` behaves the same.
-- Optional: in `AI_USAGE.md`, you may add an approximate cost of this take-home (subscription or API spend, tokens if known), and the model or combination of models you'd recommend for this kind of task and why. This is optional. Leaving it out won't count against you.
-- Include tests that show your refactor did not change the existing calculator's results. Assert literal expected values; do not re-implement the calculation in the test code.
+- The final solution must include **exactly two API endpoints**.
+- Include `ASSUMPTIONS.md` (see above).
+- Include `AI_USAGE.md` (see above).
+- Include tests that show your work did not change the existing calculator's results. Assert
+  literal expected values; do not re-implement the calculation in the test code.
