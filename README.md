@@ -48,9 +48,9 @@ All rates are **annual**. The plan rules are:
 | anything else | — | never |
 
 - **Age** is the number of whole days between a deposit's `openedDate` and the as-of date.
-- **Each run applies one month of interest**, once: it adds `balance × annualRate / 12` to the
-  balance.
-- The interest is **rounded half-up to 2 decimal places**, then added to the balance.
+- Each call adds one month of interest to the balance: `balance × annualRate / 12`.
+- The interest is **rounded to 2 decimal places with half-up rounding** — in the Java reference
+  `new BigDecimal(interest).setScale(2, RoundingMode.HALF_UP)` — and then added to the balance.
 - No plan earns anything while **age ≤ 30 days**.
 - Once it has paid interest, the calculator **records the as-of date in
   `lastInterestAppliedDate`**. It never reads that field back.
