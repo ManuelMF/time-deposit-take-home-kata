@@ -19,7 +19,7 @@ export class TimeDepositCalculator {
         }
       }
 
-      const a2d = Math.round((a + Number.EPSILON) * 100) / 100
+      const a2d = Number(a.toFixed(2))
 
       xs[i].balance += a2d
     }
