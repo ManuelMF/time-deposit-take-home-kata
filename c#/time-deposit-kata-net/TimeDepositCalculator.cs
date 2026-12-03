@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Numerics;
 
 namespace time_deposit_kata_net
 {
@@ -35,55 +34,12 @@ namespace time_deposit_kata_net
                     }
                 }
 
-                xs[i].Balance += RoundHalfUpToTwoDecimals(interest);
+                xs[i].Balance += Math.Round(interest, 2);
                 if (interest > 0)
                 {
                     xs[i].LastInterestAppliedDate = asOfDate;
                 }
             }
-        }
-
-        // Rounds to 2 decimals the way Java's new BigDecimal(interest).setScale(2, HALF_UP) does:
-        // on the exact binary value of the double. Math.Round(double, 2) scales the double and
-        // can round a value a hair below a .xx5 midpoint up, so the exact expansion is used.
-        private static double RoundHalfUpToTwoDecimals(double value)
-        {
-            if (value == 0.0)
-            {
-                return 0.0;
-            }
-
-            long bits = BitConverter.DoubleToInt64Bits(value);
-            bool negative = bits < 0;
-            long magnitude = bits & 0x7FFFFFFFFFFFFFFFL;
-            int exponentBits = (int)((magnitude >> 52) & 0x7FF);
-            long mantissa = magnitude & 0x000FFFFFFFFFFFFFL;
-            if (exponentBits != 0)
-            {
-                mantissa |= 0x0010000000000000L; // implicit leading 1 (normal number)
-            }
-
-            // value = mantissa * 2^shift
-            int shift = exponentBits - 1075;
-            BigInteger numerator = (BigInteger)mantissa * 100;
-            BigInteger scaled; // = round(value * 100), ties away from zero
-            if (shift >= 0)
-            {
-                scaled = numerator << shift;
-            }
-            else
-            {
-                BigInteger divisor = BigInteger.One << -shift;
-                BigInteger quotient = BigInteger.DivRem(numerator, divisor, out BigInteger remainder);
-                if (2 * remainder >= divisor)
-                {
-                    quotient += 1;
-                }
-                scaled = quotient;
-            }
-
-            double rounded = (double)scaled / 100.0;
-            return negative ? -rounded : rounded;
         }
     }
 }
