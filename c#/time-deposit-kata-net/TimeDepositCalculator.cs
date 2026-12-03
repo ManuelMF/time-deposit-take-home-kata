@@ -6,24 +6,25 @@ namespace time_deposit_kata_net
 {
     public class TimeDepositCalculator
     {
-        public void UpdateBalance(List<TimeDeposit> temps)
+        public void UpdateBalance(List<TimeDeposit> temps, DateOnly asOfDate)
         {
             for (int i = 0; i < temps.Count; i++)
             {
                 double interest = 0;
+                int age = asOfDate.DayNumber - temps[i].OpenedDate.DayNumber;
 
-                if (temps[i].Days > 30)
+                if (age > 30)
                 {
                     if (temps[i].PlanType == "student")
                     {
-                        if (temps[i].Days < 366)
+                        if (age < 366)
                         {
                             interest += temps[i].Balance * 0.03 / 12;
                         }
                     }
                     else if (temps[i].PlanType == "premium")
                     {
-                        if (temps[i].Days > 45)
+                        if (age > 45)
                         {
                             interest += temps[i].Balance * 0.05 / 12;
                         }
@@ -35,6 +36,10 @@ namespace time_deposit_kata_net
                 }
 
                 temps[i].Balance += RoundHalfUpToTwoDecimals(interest);
+                if (interest > 0)
+                {
+                    temps[i].LastInterestAppliedDate = asOfDate;
+                }
             }
         }
 
