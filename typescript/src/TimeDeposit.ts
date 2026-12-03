@@ -2,12 +2,14 @@ export class TimeDeposit {
   public id: number
   public planType: string
   public balance: number
-  public days: number
+  public openedDate: Date
+  public lastInterestAppliedDate: Date | null
 
-  constructor(id: number, planType: string, balance: number, days: number) {
+  constructor(id: number, planType: string, balance: number, openedDate: Date, lastInterestAppliedDate: Date | null = null) {
     this.id = id
     this.planType = planType;
     this.balance = balance;
-    this.days = days
+    this.openedDate = openedDate
+    this.lastInterestAppliedDate = lastInterestAppliedDate
   }
 }
