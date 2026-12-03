@@ -1,24 +1,27 @@
 class TimeDeposit:
-    def __init__(self, id, planType, balance, days):
+    def __init__(self, id, planType, balance, openedDate, lastInterestAppliedDate=None):
         self.id = id
         self.planType = planType
         self.balance = balance
-        self.days = days
+        self.openedDate = openedDate
+        self.lastInterestAppliedDate = lastInterestAppliedDate
 
 
 class TimeDepositCalculator:
 
-    def update_balance(self,xs):
+    def update_balance(self, xs, as_of_date):
         for td in xs:
             interest = 0
-            if td.days > 30:
+            age = (as_of_date - td.openedDate).days
+            if age > 30:
                 if td.planType == 'student':
-                    if td.days < 366:
+                    if age < 366:
                         interest += (td.balance * 0.03)/12
                 elif td.planType == 'premium':
-                    if td.days > 45:
+                    if age > 45:
                         interest += (td.balance * 0.05)/12
                 elif td.planType == 'basic':
                     interest += (td.balance * 0.01) / 12
             td.balance = round(td.balance + ((interest * 100) / 100), 2)
-
+            if interest > 0:
+                td.lastInterestAppliedDate = as_of_date
