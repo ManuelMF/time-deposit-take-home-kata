@@ -98,7 +98,6 @@ nothing about its balance.
 - The existing calculation **results must be preserved** — the same inputs must produce the same
   balances. Prove it with tests that assert **literal expected values**; do not re-implement the
   calculation in the test code.
-- Withdrawals have **no effect on the balance or the interest** in this exercise.
 - Handling invalid input, unknown plan types, or exceptions is **not required**.
 - A **single currency** is assumed.
 - The design must be **extensible** to accommodate future complexity in interest calculation.
@@ -117,21 +116,12 @@ nothing about its balance.
 ## AI-assisted development
 
 Set up and use an AI harness or agent workflow throughout the exercise, and document it in
-`AI_USAGE.md`:
+`AI_USAGE.md`. `AI_USAGE.md` must contain:
 
-- the tools and setup you used (LLMs, coding assistants, agentic frameworks, configuration) and
-  why, so that the setup is practical and reproducible;
-- any custom rules, system prompts or agent configuration you used;
-- the brief you gave your agent, pasted as written;
-- 3 to 5 key prompts you used;
-- at least two agent corrections — how you caught each, and what you changed so it does not
-  recur;
-- which parts of the solution were AI-assisted and why;
-- how you proved `updateBalance` behaves the same.
-
-Optional: you may add an approximate cost of this take-home (subscription or API spend, tokens
-if known), and the model or combination of models you would recommend for this kind of task and
-why. Leaving it out will not count against you.
+- the agent setup — a single agent or multiple agents, and briefly what the setup is / what each
+  agent does;
+- the model(s) you used;
+- the cost — approximate subscription or API spend, tokens if known.
 
 ## Assumptions
 
