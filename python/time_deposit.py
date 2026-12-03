@@ -1,6 +1,3 @@
-from decimal import Decimal, ROUND_HALF_UP
-
-
 class TimeDeposit:
     def __init__(self, id, planType, balance, openedDate, lastInterestAppliedDate=None):
         self.id = id
@@ -25,7 +22,6 @@ class TimeDepositCalculator:
                         interest += (td.balance * 0.05)/12
                 elif td.planType == 'basic':
                     interest += (td.balance * 0.01) / 12
-            rounded = Decimal(interest).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-            td.balance = td.balance + float(rounded)
+            td.balance = round(td.balance + ((interest * 100) / 100), 2)
             if interest > 0:
                 td.lastInterestAppliedDate = as_of_date
