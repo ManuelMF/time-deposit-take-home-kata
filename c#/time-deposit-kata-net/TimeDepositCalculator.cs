@@ -6,39 +6,39 @@ namespace time_deposit_kata_net
 {
     public class TimeDepositCalculator
     {
-        public void UpdateBalance(List<TimeDeposit> temps, DateOnly asOfDate)
+        public void UpdateBalance(List<TimeDeposit> xs, DateOnly asOfDate)
         {
-            for (int i = 0; i < temps.Count; i++)
+            for (int i = 0; i < xs.Count; i++)
             {
                 double interest = 0;
-                int age = asOfDate.DayNumber - temps[i].OpenedDate.DayNumber;
+                int age = asOfDate.DayNumber - xs[i].OpenedDate.DayNumber;
 
                 if (age > 30)
                 {
-                    if (temps[i].PlanType == "student")
+                    if (xs[i].PlanType == "student")
                     {
                         if (age < 366)
                         {
-                            interest += temps[i].Balance * 0.03 / 12;
+                            interest += xs[i].Balance * 0.03 / 12;
                         }
                     }
-                    else if (temps[i].PlanType == "premium")
+                    else if (xs[i].PlanType == "premium")
                     {
                         if (age > 45)
                         {
-                            interest += temps[i].Balance * 0.05 / 12;
+                            interest += xs[i].Balance * 0.05 / 12;
                         }
                     }
-                    else if (temps[i].PlanType == "basic")
+                    else if (xs[i].PlanType == "basic")
                     {
-                        interest += temps[i].Balance * 0.01 / 12;
+                        interest += xs[i].Balance * 0.01 / 12;
                     }
                 }
 
-                temps[i].Balance += RoundHalfUpToTwoDecimals(interest);
+                xs[i].Balance += RoundHalfUpToTwoDecimals(interest);
                 if (interest > 0)
                 {
-                    temps[i].LastInterestAppliedDate = asOfDate;
+                    xs[i].LastInterestAppliedDate = asOfDate;
                 }
             }
         }

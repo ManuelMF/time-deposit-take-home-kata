@@ -5,7 +5,7 @@ using time_deposit_kata_net;
 
 namespace time_deposit_kata_test
 {
-    public class Tests
+    public class TimeDepositCalculatorTest
     {
         [Test]
         public void UpdateBalance_Test()
