@@ -50,7 +50,7 @@ public class TimeDepositController {
     @ApiResponse(responseCode = "204", description = "Balances updated successfully")
     public ResponseEntity<Void> updateBalances(
             @Parameter(description = "As-of date in ISO-8601 YYYY-MM-DD format")
-            @RequestParam(required = false)
+            @RequestParam(name = "date", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate date) {
         LocalDate asOfDate = date == null ? LocalDate.now(clock) : date;
