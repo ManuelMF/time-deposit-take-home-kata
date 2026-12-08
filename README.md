@@ -20,12 +20,12 @@ the words and the code ever disagree, the code wins.
 The same calculator is provided in five languages. **Pick exactly ONE** and build your solution
 in it.
 
-| Folder | Language | Build / test |
-|--------|----------|--------------|
-| `java/` | Java | `mvn test` |
-| `kotlin/` | Kotlin | `mvn test` |
-| `c#/` | C# | `dotnet test c#/time-deposit-kata-net.sln` |
-| `python/` | Python | `python3 -m unittest` (run from `python/`) |
+| Folder        | Language   | Build / test                                                     |
+| ------------- | ---------- | ---------------------------------------------------------------- |
+| `java/`       | Java       | `mvn test`                                                       |
+| `kotlin/`     | Kotlin     | `mvn test`                                                       |
+| `c#/`         | C#         | `dotnet test c#/time-deposit-kata-net.sln`                       |
+| `python/`     | Python     | `python3 -m unittest` (run from `python/`)                       |
 | `typescript/` | TypeScript | `yarn test` (this starts Jest in watch mode — press `q` to quit) |
 
 Prerequisites: JDK 17 for `java/` and `kotlin/` (run `mvn` from inside those folders), .NET 9 for
@@ -42,11 +42,11 @@ updates each deposit's balance in place.
 All rates are **annual**. The plan rules are:
 
 | Plan type (`planType`) | Annual rate | Earns interest when |
-|------------------------|-------------|---------------------|
-| `basic` | 1% | age > 30 days |
-| `student` | 3% | 30 < age < 366 days |
-| `premium` | 5% | age > 45 days |
-| anything else | — | never |
+| ---------------------- | ----------- | ------------------- |
+| `basic`                | 1%          | age > 30 days       |
+| `student`              | 3%          | 30 < age < 366 days |
+| `premium`              | 5%          | age > 45 days       |
+| anything else          | —           | never               |
 
 - **Age** is the number of whole days between a deposit's `openedDate` and the as-of date.
 - Each call adds one month of interest to the balance: `balance × annualRate / 12`.
@@ -76,22 +76,22 @@ nothing about its balance.
 
    `timeDeposits`
 
-   | Column | Type |
-   |--------|------|
-   | `id` | Integer (primary key) |
-   | `planType` | String (required) |
-   | `openedDate` | Date (required) |
-   | `lastInterestAppliedDate` | Date (nullable) |
-   | `balance` | Decimal (required) |
+   | Column                    | Type                  |
+   | ------------------------- | --------------------- |
+   | `id`                      | Integer (primary key) |
+   | `planType`                | String (required)     |
+   | `openedDate`              | Date (required)       |
+   | `lastInterestAppliedDate` | Date (nullable)       |
+   | `balance`                 | Decimal (required)    |
 
    `withdrawals`
 
-   | Column | Type |
-   |--------|------|
-   | `id` | Integer (primary key) |
+   | Column          | Type                            |
+   | --------------- | ------------------------------- |
+   | `id`            | Integer (primary key)           |
    | `timeDepositId` | Integer (foreign key, required) |
-   | `amount` | Decimal (required) |
-   | `date` | Date (required) |
+   | `amount`        | Decimal (required)              |
+   | `date`          | Date (required)                 |
 
 ## Constraints and limitations
 
@@ -112,6 +112,71 @@ nothing about its balance.
   - Embrace Hexagonal Architecture.
   - Follow atomic commit practices.
   - Utilise testcontainers.
+
+## Java API usage
+
+The Java implementation exposes exactly two business endpoints.
+
+### Run the application
+
+Requirements:
+
+- JDK 17
+- Maven
+- PostgreSQL
+- Docker only for Testcontainers integration tests
+
+From the `java/` folder, configure the PostgreSQL connection with these environment variables if the defaults are not suitable:
+
+```powershell
+$env:DB_HOST = "localhost"
+$env:DB_PORT = "5432"
+$env:DB_NAME = "time_deposit"
+$env:DB_USERNAME = "postgres"
+$env:DB_PASSWORD = "postgres"
+```
+
+Start the API:
+
+```powershell
+cd java
+mvn spring-boot:run
+```
+
+Swagger UI is available at:
+
+- `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON is available at `http://localhost:8080/v3/api-docs`
+
+### Retrieve time deposits
+
+In Swagger UI, expand `GET /api/v1/time-deposits`, select **Try it out**, and select **Execute**.
+
+Direct request:
+
+```powershell
+curl.exe http://localhost:8080/api/v1/time-deposits
+```
+
+The response contains each deposit's `id`, `planType`, `balance`, `openedDate`, `lastInterestAppliedDate`, and nested `withdrawals`.
+
+### Update all balances
+
+The optional `date` parameter must use ISO-8601 `YYYY-MM-DD` format. When omitted, the application uses today's date from its configured UTC clock.
+
+In Swagger UI, expand `POST /api/v1/time-deposits/update-balances`, select **Try it out**, optionally enter a date, and select **Execute**.
+
+Direct requests:
+
+```powershell
+# Explicit as-of date
+curl.exe -X POST "http://localhost:8080/api/v1/time-deposits/update-balances?date=2026-12-08"
+
+# Default to today using the application Clock
+curl.exe -X POST "http://localhost:8080/api/v1/time-deposits/update-balances"
+```
+
+A successful update returns HTTP `204 No Content`.
 
 ## AI-assisted development
 
